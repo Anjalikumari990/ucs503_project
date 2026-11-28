@@ -57,6 +57,5 @@ Actual alphanumeric keystroke content is **never recorded or transmitted**. Clie
 
 ## 🚀 Quick Navigation
 
-- [Project Selection Criteria](criteria-for-project-selection.md)
-- [Recording & Demonstration Checklist](recording-and-demo-checklist.md)
 - [Project Repository on GitHub](https://github.com/Anjalikumari990/ucs503_project)
+- **Team Journals:** [Yatharth Kansal](journals/1024030456-yatharth/journal.md) • [Anjali Kumari](journals/1024030457-anjali/journal.md) • [Ridhi Batra](journals/1024030464-ridhi/journal.md)
