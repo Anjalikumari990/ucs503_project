@@ -2,49 +2,53 @@
 
 **Student Name:** Ridhi Batra  
 **Roll Number:** `1024030464`  
-**Role:** Automated Testing Suite, Privacy Architecture Auditing & Formal IEEE/UML Documentation Lead  
+**Role:** Automated Testing Suite, UML/DFD System Modeling & V&V Documentation Lead  
 **Project:** Adaptive Continuous Authentication (ACA)  
 **Supervisor:** Prof. Asif (Dr. Jeelani Asif)  
 **Course:** UCS503P: Software Engineering Project, TIET Patiala  
+**Schedule Reference:** 16-Week Lifecycle (`Aug 03 – Nov 20, 2026`) • Assigned Tasks: **8 / 25**
 
 > [!TIP]
-> **Consolidated PDF:** The complete team journals for all 4 weeks are available in a single executive document:  
-> 📄 **[Download Consolidated Engineering Journals PDF](../../Consolidated_Engineering_Journals.pdf)**
+> **Planning & Verification Suite:** [`ACA_Gantt_Chart.pdf`](../../docs/ACA_Gantt_Chart.pdf) • [`ACA_Test_Cases.pdf`](../../docs/ACA_Test_Cases.pdf) • [`Diagrams/`](../../docs/Diagrams/)
 
 ---
 
-## Weekly Engineering Logs
+## Phase-Wise Engineering Logs (Aligned with Master Gantt Schedule)
 
-### Week 1: Threat Modeling, Zero-Trust Access Analysis & Course Proposal
-- **Threat Landscape Analysis:** Formulated the post-authentication threat model analyzing workstation abandonment, session token exfiltration, and physiological imposter differences.
-- **Measurable Benchmarks:** Defined quantitative Capstone engineering benchmarks: detection latency ($\le 5.0\text{s}$), false positive rate ($\le 5.0\%$), inactive leniency, and API overhead.
-- **Formal Project Proposal:** Authored and compiled the formal UCS503P project proposal in LaTeX (`project-proposal/main.tex`), securing project approval from supervisor Prof. Asif.
-
----
-
-### Week 2: Privacy Architecture Auditing & Data Pipeline Hardening
-- **Compliance & Privacy Audit:** Conducted strict privacy audits under GDPR and India DPDP Act 2023 principles, verifying mathematical non-invertibility of client-side key hashes.
-- **Path Traversal Sanitization:** Hardened command-line collector scripts against directory escape vulnerabilities using strict alphanumeric regex validation on user and session parameters.
-- **Operational Protocols:** Drafted standardized operational protocols and recording checklists ([`recording-and-demo-checklist.md`](file:///c:/Users/2206y/adaptive-continuous-auth/docs/recording-and-demo-checklist.md)) for repeatable data collection.
+### Phase 1: Inception & Proposal Setup (`Weeks W1–W3`)
+* **Task (`03-Aug-26` – `08-Aug-26`, `6d`):** *Problem Definition & Zero-Trust Threat Research*
+  * **Threat Analysis:** Formulated the post-login threat model targeting workstation walk-away attacks, session hijacking, and automated script impersonation, establishing measurable targets (inference `< 1 ms`, API roundtrip `< 25 ms`, idle leniency).
+* **Task (`14-Aug-26` – `19-Aug-26`, `6d`):** *Pitch Slide Deck & Mid-Stage Presentation Design*
+  * **Communication:** Prepared the capstone project pitch and mid-evaluation slide decks summarizing Zero-Trust continuous verification methodology, feature selection, and live prototype metrics.
 
 ---
 
-### Week 3: Automated Integration Test Suite Engineering & Boundary Verification
-- **Automated Test Engineering:** Engineered comprehensive test suites in `code/tests/` ([`test_collector.py`](file:///c:/Users/2206y/adaptive-continuous-auth/code/tests/test_collector.py) and [`test_dashboard.py`](file:///c:/Users/2206y/adaptive-continuous-auth/code/tests/test_dashboard.py)) using Python `unittest` and Flask mock test clients.
-- **Boundary Verification:** Implemented headless listener mocking and boundary verifications for CSRF rejection, session isolation, malformed JSON handling, and inactive window preservation.
-- **Outcome & Verification:** Achieved a 100% test pass rate across all 11 unit and integration test cases in 0.63 seconds, validating total system stability and error paths.
+### Phase 2: System Modeling & Technical Design (`Week W4`)
+* **Task (`24-Aug-26` – `29-Aug-26`, `6d`):** *UML Use Case, Swimlane & Class Diagram Modeling*
+  * **Behavioral & Structural Modeling:** Created rule-compliant UML Use Case (`«include»`/`«extend»`), 4-lane Swimlane Activity (with guarded decisions, merges, and concurrent fork/join alerts), and 3-compartment UML Class diagrams (`01_use_case.png`, `02_class_diagram.png`, `06_swimlane_diagram.png`).
+* **Task (`25-Aug-26` – `30-Aug-26`, `6d`):** *3-Level Data Flow Diagrams (DFD Level 0, 1, 2)*
+  * **Functional Data Modeling:** Engineered balanced DFD Level 0 (Context), Level 1 (`1.0–5.0` processes + `D1–D4` parallel-line stores), and Level 2 decomposition of Process `5.0` (`5.1–5.4`), strictly satisfying boundary conservation and zero illegal direct connections.
 
 ---
 
-### Week 4: Formal Software Engineering Diagrams, Performance Benchmarking & Prototype Report
-- **Software Engineering Modeling:** Developed publication-grade engineering models conforming to IEEE/UML standards: DFD Levels 0–2, UML Use Case diagram, Relational ER schema, and UML Swimlane Activity diagram.
-- **Master Gantt Schedule:** Engineered the Master Gantt schedule ([`ACA_Gantt_Chart.xlsx`](file:///c:/Users/2206y/adaptive-continuous-auth/docs/ACA_Gantt_Chart.xlsx) and PDF) across 23 tasks and 5 phases with dynamic progress formulas.
-- **Benchmarking & Report:** Benchmarked prototype runtime metrics ($<0.88\text{ ms}$ inference, $<25\text{ ms}$ API roundtrip, $38.4\text{ MB}$ RAM) and co-authored the Prototype Evaluation Report in LaTeX.
+### Phase 3: Collector, Feature & Flask Core (`Weeks W8–W9`)
+* **Task (`26-Sep-26` – `04-Oct-26`, `9d`):** *Engine Adapter Integration & Replay Evaluation*
+  * **Integration Validation:** Verified [`code/engine_adapter.py`](../code/engine_adapter.py) streaming alignment (`elapsed_ms` 10-second boundary markers), `@lru_cache` model lookup efficiency, Inactive Window `HOLD` carry-over behavior, and deterministic `replay` parity across recorded `U01` windows.
 
 ---
 
-## Core Deliverables & Verified Artifacts
-- **Automated Test Suites:** [`code/tests/test_collector.py`](file:///c:/Users/2206y/adaptive-continuous-auth/code/tests/test_collector.py), [`code/tests/test_dashboard.py`](file:///c:/Users/2206y/adaptive-continuous-auth/code/tests/test_dashboard.py)
-- **Engineering Diagrams:** `docs/Diagrams/DFD level 0 and 1.jpg`, `docs/Diagrams/DFD_Level_2_ACA.jpg`, `docs/Diagrams/usecase_Diagram.jpg`, `docs/Diagrams/ACA_ER_Diagram.pdf`, `docs/Diagrams/ACA_Swimlane.pdf`
-- **Master Gantt Schedule:** `docs/ACA_Gantt_Chart.xlsx`, `docs/ACA_Gantt_Chart.pdf`, `docs/ACA_Gantt_Chart.png`
-- **Academic Reports:** `project-proposal/main.tex`, `project-report-prototype-stage/Adaptive_Continuous_Auth_Report_Prototype.tex`
+### Phase 5: Testing, Documentation & Final Delivery (`Weeks W13–W16`)
+* **Task (`26-Oct-26` – `04-Nov-26`, `10d`):** *Collector Privacy & Security Unit Test Suite*
+  * **Test Engineering:** Authored [`code/tests/test_collector.py`](../code/tests/test_collector.py) verifying working-directory independence, 32-byte HMAC secret persistence, non-plaintext 64-hex digests, overwrite protection on existing CSV sessions, and directory path-traversal rejection (`../outside`).
+* **Task (`08-Nov-26` – `17-Nov-26`, `10d`):** *Consolidated Engineering Journals & V&V Report*
+  * **V&V Suite & Journals:** Authored the formal 15-case Verification & Validation test matrix ([`ACA_Test_Cases.pdf`](../../docs/ACA_Test_Cases.pdf)) achieving **15/15 Passing (`100%`)**, and synthesized team engineering logs alongside final report documentation.
+* **Task (`12-Nov-26` – `20-Nov-26`, `9d`):** *Final Evaluation Demo & GitHub Repo Delivery*
+  * **Final Release Packaging:** Verified end-to-end demo readiness across both the Flask SOC Web Dashboard and the native Desktop Monitor app (`16/16` unit & integration tests passing in `~1.0s`), audited clean documentation links, and finalized GitHub deliverables.
+
+---
+
+## Owned Modeling, Testing & Documentation Deliverables
+- **Automated Security Tests:** [`code/tests/test_collector.py`](../../code/tests/test_collector.py)
+- **System Diagrams:** [`UseCaseDiagram_ACA.pdf`](../../docs/Diagrams/UseCaseDiagram_ACA/UseCaseDiagram_ACA.pdf), [`Class_Diagram_ACA.pdf`](../../docs/Diagrams/Class_Diagram_ACA/Class_Diagram_ACA.pdf), [`ACA_Swimlane.pdf`](../../docs/Diagrams/ACA_Swimlane/ACA_Swimlane.pdf), [`DataFlowDiagram_ACA.pdf`](../../docs/Diagrams/DataFlowDiagram_ACA/DataFlowDiagram_ACA.pdf)
+- **Planning & V&V Docs:** [`docs/ACA_Gantt_Chart.pdf`](../../docs/ACA_Gantt_Chart.pdf), [`docs/ACA_Test_Cases.pdf`](../../docs/ACA_Test_Cases.pdf)
+- **Academic Reports & Checklists:** `project-proposal/`, `project-report-prototype-stage/`, `project-report-final/`

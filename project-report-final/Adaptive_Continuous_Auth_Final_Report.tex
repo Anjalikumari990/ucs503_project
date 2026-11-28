@@ -1,0 +1,125 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{hyperref}
+
+\definecolor{navy}{HTML}{0F2942}
+\definecolor{teal}{HTML}{0D9488}
+\definecolor{pale}{HTML}{F0FDFA}
+
+\hypersetup{colorlinks=true,linkcolor=navy,urlcolor=navy}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}
+
+\begin{document}
+
+% Cover / Title Header
+{\small\sffamily\bfseries\color{teal} UCS503P: SOFTWARE ENGINEERING PROJECT \quad / \quad FINAL CAPSTONE REPORT}\par
+\vspace{4pt}
+{\LARGE\bfseries\color{navy} Adaptive Continuous Authentication \& Account-Takeover Detection Using Keystroke Behavioral Intelligence}\par
+\vspace{6pt}
+\textbf{Project Team:}\\
+Yatharth Kansal (Project Lead \textemdash\ 1024030456) \quad \texttt{ykansal\_be24@thapar.edu}\\
+Anjali Kumari (1024030457) \quad \texttt{akumari\_be24@thapar.edu}\\
+Ridhi Batra (1024030464) \quad \texttt{rbatra\_be24@thapar.edu}\par
+\vspace{4pt}
+{\small Department of Computer Science and Engineering (CSED), Thapar Institute of Engineering and Technology (TIET), Patiala\\
+\textbf{Faculty Supervisor:} Prof. Asif (Dr. Jeelani Asif) \quad \textbullet \quad \textbf{Completion Date:} November 20, 2026}\par
+{\color{teal}\rule{\linewidth}{1.0pt}}
+
+\begin{abstract}
+Traditional authentication verifies user identity only at initial sign-in. Once authenticated, active sessions remain trusted until manual sign-out or timeout, exposing workstations to walk-away physical takeovers and stolen session tokens. Adaptive Continuous Authentication (ACA) establishes a Zero-Trust post-login verification layer powered by passive keystroke dynamics. Deployed across both a Flask Security Operations Center (SOC) web portal and a standalone Windows desktop background application, ACA hashes key codes irreversibly via HMAC-SHA256, extracts five temporal features across sliding 10-second windows, evaluates behavioral normality via an unsupervised Isolation Forest pipeline in under 1\,ms, and enforces a graduated three-tier policy (\texttt{ALLOW}, \texttt{PROMPT\_REAUTH}, \texttt{LOCK\_SESSION}). Verification across 16 unit/integration tests and 15 formal test scenarios achieved a 100\% pass rate.
+\end{abstract}
+
+\section{Introduction and Problem Statement}
+Point-in-time login gates (passwords, one-time codes, hardware tokens) confirm identity strictly at session initiation. Three core post-authentication vulnerabilities persist:
+\begin{enumerate}
+    \item \textbf{Unattended Workstation Takeover:} Any physically adjacent actor can operate an unlocked authenticated terminal without triggering re-verification.
+    \item \textbf{Session Hijacking:} Exfiltrated cookies or bearer tokens allow adversaries to impersonate legitimate users seamlessly.
+    \item \textbf{Binary Trust Blindness:} Standard sessions lack fine-grained behavioral risk telemetry to downgrade permissions dynamically upon anomalous rhythm shifts.
+\end{enumerate}
+
+ACA addresses these gaps non-intrusively by continuously analyzing keyboard dwell and flight timings without requiring external hardware or disrupting legitimate user focus.
+
+\section{Privacy-Preserving Biometric Collection}
+To eliminate keylogger liability, alphanumeric characters are never logged, persisted, or transmitted:
+\begin{itemize}
+    \item \textbf{Native Collector (\texttt{collectors/keyboard\_logger.py}):} Uses \texttt{pynput} with sub-millisecond monotonic timing (\texttt{time.perf\_counter()}) and transforms every key identifier using an ephemeral local 32-byte key (\texttt{key\_hash\_secret.bin}) via $\text{HMAC-SHA256}(K_{\text{secret}}, \text{KeyCode})$.
+    \item \textbf{Browser Collector (\texttt{static/dashboard.js}):} Captures DOM \texttt{keydown}/\texttt{keyup} events with \texttt{performance.now()} and hashes key codes client-side via W3C Web Crypto API (\texttt{crypto.subtle}) in 0.08\,ms per keystroke.
+    \item \textbf{Multi-Tab Ownership:} Enforces single-tab recording ownership via \texttt{navigator.locks} and suspends capture cleanly on tab visibility transitions.
+\end{itemize}
+
+\section{Feature Engineering and Machine Learning Architecture}
+\subsection{Temporal Sliding Windows and Feature Schema}
+Captured press/release streams are partitioned into non-overlapping 10-second windows ($10{,}000$\,ms) inside \texttt{src/features/keystroke\_features.py}:
+\begin{align*}
+T_{\text{hold}} &= t_{\text{release}} - t_{\text{press}}, \\
+T_{\text{flight}} &= t_{\text{press}}(k_{n+1}) - t_{\text{release}}(k_n)
+\end{align*}
+From paired timings with n-key rollover tolerance, five features form \texttt{ML\_FEATURES}:
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Feature Identifier} & \textbf{Description} \\
+\midrule
+\texttt{characters\_per\_second} & Character press throughput across 10s window \\
+\texttt{mean\_hold\_ms} & Mean physical key dwell duration (ms) \\
+\texttt{std\_hold\_ms} & Standard deviation of key dwell duration (ms) \\
+\texttt{mean\_flight\_ms} & Mean transition latency between consecutive keys (ms) \\
+\texttt{pause\_count} & Count of inter-key pauses exceeding 500\,ms \\
+\bottomrule
+\end{tabular}
+\end{center}
+Windows with fewer than 5 character presses mark \texttt{is\_active = False}, prompting an immediate \texttt{HOLD} decision that preserves the user's existing trust score during reading breaks.
+
+\subsection{Unsupervised Anomaly Detection and Trust Calibration}
+Because unauthorized attacker typing datasets are unavailable during user onboarding (the open-world anomaly problem), ACA trains a Scikit-Learn \texttt{Pipeline} (\texttt{src/models/train\_model.py}):
+\[
+\texttt{SimpleImputer(strategy='median')} \longrightarrow \texttt{StandardScaler()} \longrightarrow \texttt{IsolationForest}(n_{\text{estimators}}=100)
+\]
+Raw \texttt{decision\_function} scores $s \in [-0.10, +0.10]$ are linearly calibrated to a bounded continuous trust percentage $S_{\text{trust}} \in [0, 100]$:
+\[
+S_{\text{trust}} = \operatorname{clip}\left(\frac{s - (-0.10)}{0.10 - (-0.10)} \times 100.0,\; 0.0,\; 100.0\right)
+\]
+Policy enforcement (\texttt{src/authentication/decision.py}) partitions risk into three actionable tiers:
+\begin{itemize}
+    \item \textbf{TRUSTED ($S_{\text{trust}} \ge 70\%$):} Decision \texttt{ALLOW} \textemdash\ transparent uninterrupted work.
+    \item \textbf{VERIFY ($40\% \le S_{\text{trust}} < 70\%$):} Decision \texttt{PROMPT\_REAUTH} \textemdash\ issues step-up verification notice / toast alert.
+    \item \textbf{REJECT ($S_{\text{trust}} < 40\%$):} Decision \texttt{LOCK\_SESSION} \textemdash\ immediate dashboard lockout / critical desktop alert with topmost dialog.
+\end{itemize}
+
+\section{Dual Execution Platforms}
+\begin{enumerate}
+    \item \textbf{Flask Web SOC Portal (\texttt{main.py}, \texttt{auth.py}, \texttt{engine\_adapter.py}):} Thread-safe session registry protected by \texttt{threading.RLock()}, \texttt{HttpOnly}/\texttt{SameSite=Strict} cookies, constant-time \texttt{X-CSRF-Token} verification, dependency-free SVG gauges, and benchmark Replay Mode.
+    \item \textbf{Local Windows Desktop App (\texttt{desktop\_app.py}, \texttt{desktop\_monitor.py}, \texttt{run\_local\_monitor.bat}):} Uses lazy ML preloading (0.245\,s UI launch), offers a startup choice between \emph{Train My Typing Profile} (background keystroke enrollment across any Windows app saved to \texttt{desktop\_profile\_windows.csv}) and \emph{Start Verifying}, and fires native PowerShell/WinRT Toast notifications plus topmost Tkinter alerts respecting a 15-second cooldown.
+\end{enumerate}
+
+\section{Verification, Benchmarks and Schedule Delivery}
+All 25 project tasks across 5 phases (16 weeks: Aug 03 \textendash\ Nov 20, 2026) reached 100\% completion (\texttt{docs/ACA\_Gantt\_Chart.pdf}), accompanied by 10 verified UML, Chen ER, and DFD Level 0\textendash 2 models (\texttt{docs/Diagrams/}).
+
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Evaluation Metric} & \textbf{Target Specification} & \textbf{Measured Result} \\
+\midrule
+ML Pipeline Inference Latency & $\le 5.0$\,ms & 0.42\textendash 0.88\,ms per 10s window \\
+Flask API HTTP Roundtrip & $\le 50.0$\,ms & 12.3\textendash 24.1\,ms via \texttt{@lru\_cache} \\
+Client HMAC Hashing Overhead & $\le 1.0$\,ms & 0.08\,ms per keystroke \\
+Desktop GUI Startup Latency & $\le 1.0$\,s & 0.245\,s (lazy ML preload) \\
+Backend Process Footprint & $\le 150$\,MB & 38.4\,MB RSS \\
+Automated Test Suite & 100\% Pass & 16 / 16 unittest assertions (1.0\,s) \\
+Formal V\&V Test Matrix & 100\% Pass & 15 / 15 scenarios (\texttt{docs/ACA\_Test\_Cases.pdf}) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Conclusion and Future Work}
+Adaptive Continuous Authentication demonstrates that non-intrusive Zero-Trust session verification can operate in sub-millisecond latency without sacrificing keystroke privacy. Future enhancements include multi-modal mouse dynamics fusion, privacy-preserving rolling baseline adaptation for long-term typing drift, and OS credential-provider lock integration.
+
+\end{document}

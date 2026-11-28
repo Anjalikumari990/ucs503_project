@@ -42,12 +42,16 @@ Actual alphanumeric keystroke content is **never recorded or transmitted**. Clie
 
 ## 📊 Engineering Diagrams & Specifications
 
-- **Level 0 & 1 Data Flow Diagram (DFD):** [View Diagram](Diagrams/DFD%20level%200%20and%201.jpg)
-- **Level 2 Data Flow Diagram (DFD):** [View Diagram](Diagrams/DFD_Level_2_ACA.jpg)
-- **UML Use Case Diagram:** [View Diagram](Diagrams/usecase_Diagram.jpg)
-- **Database ER Diagram:** [View PDF](Diagrams/ACA_ER_Diagram.pdf)
-- **Swimlane Activity Diagram:** [View PDF](Diagrams/ACA_Swimlane.pdf)
-- **Master Gantt Schedule:** [View PDF](ACA_Gantt_Chart.pdf)
+- **UML Class Diagram:** [View PDF](Diagrams/Class_Diagram_ACA/Class_Diagram_ACA.pdf)
+- **UML Sequence Diagram:** [View PDF](Diagrams/SequenceDiagram_ACA/SequenceDiagram_ACA.pdf)
+- **UML Collaboration Diagram:** [View PDF](Diagrams/CollaborationDiagram_ACA/CollaborationDiagram_ACA.pdf)
+- **UML Deployment Diagram:** [View PDF](Diagrams/DeploymentDiagram_ACA/DeploymentDiagram_ACA.pdf)
+- **UML Swimlane Activity Diagram:** [View PDF](Diagrams/ACA_Swimlane/ACA_Swimlane.pdf)
+- **UML Use Case Diagram:** [View PDF](Diagrams/UseCaseDiagram_ACA/UseCaseDiagram_ACA.pdf)
+- **Chen ER Schema Diagram:** [View PDF](Diagrams/ACA_ER_Diagram/ACA_ER_Diagram.pdf)
+- **3-Level Data Flow Diagrams (DFD Level 0, 1, 2):** [View PDF](Diagrams/DataFlowDiagram_ACA/DataFlowDiagram_ACA.pdf)
+- **Master Gantt Schedule (16 Weeks):** [View PDF](ACA_Gantt_Chart.pdf)
+- **Verification & Validation Test Cases (15 Cases):** [View PDF](ACA_Test_Cases.pdf)
 
 ---
 
