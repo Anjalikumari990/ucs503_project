@@ -36,8 +36,9 @@ When typing behavior matches the enrolled baseline, the session remains uninterr
   - **`VERIFY` (Score 40–69%):** Marginal anomaly detected; flags suspicious activity and recommends step-up MFA (`PROMPT_REAUTH`).
   - **`REJECT` (Score 0–39%):** Critical behavioral divergence; restricts access and locks session (`LOCK_SESSION`).
 - **⏸️ Inactive Window Leniency Policy:** Implements an intelligent holding policy where windows with $< 5$ keystrokes enter `HOLD/INACTIVE` state, ensuring idle users are never penalized for reading, thinking, or stepping away.
-- **📊 Real-Time Security Operations Dashboard:** Full dark-mode SOC-style web dashboard featuring an animated dynamic SVG radial trust gauge, rolling 40-window timeline graph, biometric cadence telemetry, and policy audit logs.
-- **🔁 Dual-Mode Evaluation (Replay & Live Monitoring):** Supports instant replay of pre-recorded behavioral sessions for deterministic demonstration alongside live real-time keyboard capture.
+- **📊 Dual Real-Time Interfaces (Web SOC + Native Windows Desktop App):**
+  - **Flask SOC Web Dashboard:** Responsive dark-mode cockpit featuring an animated SVG radial trust gauge, rolling 40-window score graph, biometric telemetry cards, and accelerated Replay Mode.
+  - **Local Windows Desktop Monitor (`desktop_app.py`):** One-click standalone laptop app (`run_local_monitor.bat`) with lazy ML loading (`0.245 s` startup), startup choice between **Background Profile Training** (learn your rhythm while working normally in any app) and **Live Verification**, plus native Windows Toast & popup mismatch alerts.
 
 ---
 
@@ -99,73 +100,72 @@ flowchart TD
 | **Evaluation Window Size** | $10.0\text{ s}$ | **$10.0\text{ s}$** | Sliding time slice capturing stable cadence |
 | **Active Typing Threshold** | $\ge 5\text{ chars}$ | **$5\text{ character presses}$** | Windows below threshold hold trust (no penalty) |
 | **Cryptographic Hash Overhead** | $\le 1.0\text{ ms}$ | **$0.08\text{ ms / key}$** | Client-side HMAC-SHA256 key pseudonymization |
+| **Desktop GUI Startup Latency** | $\le 1.0\text{ s}$ | **$0.245\text{ s}$** | Native Tkinter monitor with lazy ML preloading |
 | **Memory Footprint** | $\le 100\text{ MB}$ | **$38.4\text{ MB}$** | Flask server + serialized pipeline in memory |
-| **Test Suite Coverage** | $100\%$ Pass Rate | **11 / 11 Passed (100%)** | Full unit & integration coverage across engine & API |
+| **Automated Test Suite** | $100\%$ Pass Rate | **16 / 16 Passed (100%)** | Collector, Flask API/CSRF & Desktop Monitor unit tests |
+| **Formal V&V Test Matrix** | $100\%$ Pass Rate | **15 / 15 Passed (100%)** | Positive, negative, boundary, privacy & security cases |
 
 ---
 
 ## 📂 Repository Structure
 
 ```text
-adaptive-continuous-auth/
+ucs503_project/
+├── .github/workflows/deploy-docs.yml       # GitHub Actions CI/CD for MkDocs GitHub Pages
 ├── assets/                                 # TIET branding, logos, and MkDocs styling
 │   ├── stylesheets/extra.css               # Material MkDocs CSS overrides
 │   ├── favicon.png                         # Project favicon
 │   └── tiet-logo.svg                       # Thapar Institute of Engineering & Technology logo
 ├── code/                                   # Complete Application Source Code
-│   ├── collectors/                         # Low-level biometric listeners
-│   │   └── keyboard_logger.py              # OS-level pynput keyboard collector with HMAC hashing
-│   ├── data/                               # Raw & processed biometric session records
-│   │   ├── raw/own/                        # Structured raw user session CSVs
-│   │   └── processed/                      # Pre-calculated 10s window feature vectors
-│   ├── models/                             # Trained machine learning artifacts
+│   ├── collectors/
+│   │   └── keyboard_logger.py              # OS-level pynput collector with HMAC-SHA256 hashing
+│   ├── data/processed/
+│   │   └── keyboard_window_features.csv    # Benchmark 10s behavioral feature windows
+│   ├── models/
 │   │   └── anomaly_model.pkl               # Serialized Isolation Forest pipeline artifact
-│   ├── src/                                # Core authentication engine modules
-│   │   ├── authentication/engine.py        # Central continuous authentication engine
-│   │   ├── authentication/decision.py      # Policy decision mapper (ALLOW, VERIFY, LOCK)
-│   │   ├── features/keystroke_features.py  # Dwell time, flight time, and window extractor
-│   │   ├── models/config.py                # Central ML feature contracts & hyperparameters
-│   │   ├── models/predict.py               # Robust model inference wrapper
-│   │   ├── models/train_model.py           # Reproducible training & evaluation pipeline
-│   │   └── scoring/trust_score.py          # Continuous linear trust-mapping function
-│   ├── static/                             # Frontend client assets
-│   │   ├── dashboard.js                    # Web Locks, DOM timing capture & dynamic SVG renderer
-│   │   └── style.css                       # Dark-mode responsive security operations UI
-│   ├── templates/                          # Jinja2 server-rendered views
-│   │   ├── dashboard.html                  # Main continuous authentication cockpit
-│   │   └── login.html                      # Initial credential authentication view
-│   ├── tests/                              # Automated unit & integration test suites
-│   │   ├── test_collector.py               # Biometric feature extractor verification
-│   │   └── test_dashboard.py               # End-to-end Flask API and state machine tests
-│   ├── auth.py                             # Session authentication & state management
-│   ├── engine_adapter.py                   # Bridge between web REST API & biometric ML engine
-│   ├── main.py                             # Flask API gateway & server entrypoint
-│   └── requirements.txt                    # Project package dependencies
-├── docs/                                   # Formal academic documentation & diagrams
-│   ├── Diagrams/                           # Formal engineering diagrams
-│   │   ├── DFD level 0 and 1.jpg           # Level 0 Context & Level 1 Detailed Data Flow Diagram
-│   │   ├── DFD_Level_2_ACA.jpg             # Level 2 Sub-Process Decomposition DFD
-│   │   ├── usecase_Diagram.jpg             # UML Use Case Diagram with Actor boundaries
-│   │   ├── ACA_ER_Diagram.pdf              # Entity-Relationship Relational Database Schema
-│   │   └── ACA_Swimlane.pdf                # 3-Partition UML Swimlane Activity Diagram
-│   ├── ACA_Gantt_Chart.xlsx                # 23-Task Automated Master Project Schedule
-│   ├── ACA_Gantt_Chart.pdf                 # Master Gantt Schedule (Visual PDF Export)
-│   ├── Adaptive_Continuous_Authentication.pptx # Project Slide Presentation Deck
-│   ├── criteria-for-project-selection.md   # Project selection rationale & scope
-│   ├── index.md                            # MkDocs documentation site homepage
-│   └── recording-and-demo-checklist.md     # Presentation rehearsal & data capture checklist
-├── journals/                               # Weekly engineering progress work logs
+│   ├── src/
+│   │   ├── authentication/decision.py      # 3-tier policy mapper (ALLOW, PROMPT_REAUTH, LOCK_SESSION)
+│   │   ├── authentication/engine.py        # Stateful continuous authentication orchestrator
+│   │   ├── features/keystroke_features.py  # Dwell time, flight time & 10s window extractor
+│   │   ├── models/config.py                # ML feature contract & hyperparameters
+│   │   ├── models/predict.py               # Low-latency anomaly model inference wrapper
+│   │   ├── models/train_model.py           # Scikit-Learn training & serialization pipeline
+│   │   └── scoring/trust_score.py          # Clipped linear trust calibration (0–100%)
+│   ├── static/                             # Frontend client assets (dashboard.js, style.css, favicon.svg)
+│   ├── templates/                          # Jinja2 views (dashboard.html, login.html, icons.html)
+│   ├── tests/                              # Automated unit & integration tests (16 tests)
+│   │   ├── test_collector.py               # HMAC hashing & path-traversal security tests
+│   │   ├── test_dashboard.py               # End-to-end Flask API, CSRF & replay tests
+│   │   └── test_desktop_monitor.py         # Desktop cooldown alerts & background trainer tests
+│   ├── auth.py                             # Web session authentication helpers
+│   ├── desktop_app.py                      # Native Windows Tkinter GUI (Train / Verify modes)
+│   ├── desktop_monitor.py                  # Background pynput engine, ProfileTrainer & Windows alerts
+│   ├── engine_adapter.py                   # Streaming & replay adapter with @lru_cache model lookup
+│   ├── main.py                             # Flask REST API gateway & web server entrypoint
+│   └── requirements.txt                    # Python dependencies
+├── docs/                                   # Formal UML/DFD/ER diagrams, Gantt, V&V tests & MkDocs
+│   ├── Diagrams/                           # All 8 standardized diagram categories (individual folders)
+│   │   ├── ACA_ER_Diagram/                 # Chen ER schema PDF
+│   │   ├── ACA_Swimlane/                   # 4-lane UML Swimlane Activity PDF
+│   │   ├── Class_Diagram_ACA/              # UML Class Diagram PDF
+│   │   ├── CollaborationDiagram_ACA/       # UML Collaboration Diagram PDF
+│   │   ├── DataFlowDiagram_ACA/            # Balanced DFD Level 0, Level 1 & Level 2 PDF
+│   │   ├── DeploymentDiagram_ACA/          # UML Physical Deployment Diagram PDF
+│   │   ├── SequenceDiagram_ACA/            # UML Sequence Diagram PDF
+│   │   └── UseCaseDiagram_ACA/             # UML Use Case Diagram PDF
+│   ├── ACA_Gantt_Chart.pdf                 # 16-Week Master Project Gantt Schedule (25 tasks)
+│   ├── ACA_Test_Cases.pdf                  # Formal 15-Scenario Verification & Validation Test Suite
+│   └── index.md                            # MkDocs documentation homepage
+├── journals/                               # Individual engineering work journals (W1–W16)
 │   ├── 1024030456-yatharth/journal.md      # Yatharth Kansal engineering journal
 │   ├── 1024030457-anjali/journal.md        # Anjali Kumari engineering journal
 │   └── 1024030464-ridhi/journal.md         # Ridhi Batra engineering journal
-├── project-proposal/                       # Formal LaTeX Academic Proposal
-│   ├── main.pdf                            # Compiled Academic Proposal PDF
-│   └── main.tex                            # Formal LaTeX Proposal Source
-├── project-report-prototype-stage/         # Mid-Semester Prototype Evaluation Report
-│   ├── Adaptive_Continuous_Auth_Report_Prototype.pdf  # Compiled Academic Prototype Report
-│   └── Adaptive_Continuous_Auth_Report_Prototype.tex  # Formal LaTeX Report Source
-├── Makefile                                # Local automation tasks (make docs, run, test)
-├── mkdocs.yml                              # Material MkDocs site configuration
+├── project-proposal/                       # Proposal LaTeX, PDF & Presentation PDF
+├── project-report-prototype-stage/         # Prototype Report LaTeX, PDF & Presentation PDF
+├── project-report-final/                   # Final Report LaTeX, PDF & Final Presentation PDF
+├── Makefile                                # Automation helpers (docs, run, test)
+├── mkdocs.yml                              # Material MkDocs configuration
+├── run_local_monitor.bat                   # One-click Windows launcher for native Desktop Monitor
 └── README.md                               # Project master documentation
 ```
 
@@ -173,16 +173,18 @@ adaptive-continuous-auth/
 
 ## 📐 Formal Software Engineering Deliverables
 
+* 🌐 **Live Project Documentation Site (GitHub Pages):** **[https://anjalikumari990.github.io/ucs503_project/](https://anjalikumari990.github.io/ucs503_project/)**
+
 | Deliverable | Description | Format & Access Link |
 | :--- | :--- | :--- |
-| **Project Proposal Report** | Formal LaTeX project proposal detailing problem formulation, scope, and technical roadmap | [View Proposal PDF](project-proposal/main.pdf) |
-| **Mid-Semester Prototype Report** | Comprehensive LaTeX evaluation report with architecture specs and benchmark tables | [View Prototype Report PDF](project-report-prototype-stage/Adaptive_Continuous_Auth_Report_Prototype.pdf) |
-| **Data Flow Diagrams (DFDs)** | Multi-Level DFD covering Context (Level 0), Detailed Data Flow (Level 1), and Sub-Process Decomposition (Level 2) | [View Level 0 & 1 DFD](docs/Diagrams/DFD%20level%200%20and%201.jpg) • [View Level 2 DFD](docs/Diagrams/DFD_Level_2_ACA.jpg) |
-| **UML Use Case Diagram** | User, System Administrator, and Adversary boundary interactions with include/extend flows | [View Use Case Diagram](docs/Diagrams/usecase_Diagram.jpg) |
-| **Entity-Relationship (ER) Schema** | Full relational database modeling for Users, Sessions, Windows, Features, and Policy Decisions | [View ER Schema PDF](docs/Diagrams/ACA_ER_Diagram.pdf) |
-| **UML Swimlane Activity Diagram** | 3-partition workflow (Client, Flask Gateway, ML Engine) with concurrency and lockout branches | [View Swimlane PDF](docs/Diagrams/ACA_Swimlane.pdf) |
-| **Master Gantt Chart & Schedule** | 23-task automated project tracking schedule with milestones and progress tracking | [View Excel Gantt](docs/ACA_Gantt_Chart.xlsx) • [View Gantt PDF](docs/ACA_Gantt_Chart.pdf) |
-| **Presentation Slide Deck** | Mid-semester evaluation presentation slides detailing design and live prototype | [View Slide Deck](Adaptive_Continuous_Authentication.pptx) |
+| **Project Proposal** | Formal LaTeX proposal & pitch slides covering Zero-Trust motivation, scope, and timeline | [Report PDF](project-proposal/Adaptive_Continuous_Auth_Proposal.pdf) • [LaTeX](project-proposal/Adaptive_Continuous_Auth_Proposal.tex) • [Presentation PDF](project-proposal/Adaptive_Continuous_Auth_Proposal_ppt.pdf) |
+| **Prototype Stage Report** | Mid-semester prototype evaluation report & presentation with initial benchmarks | [Report PDF](project-report-prototype-stage/Adaptive_Continuous_Auth_Report_Prototype.pdf) • [LaTeX](project-report-prototype-stage/Adaptive_Continuous_Auth_Report_Prototype.tex) • [Presentation PDF](project-report-prototype-stage/Adaptive_Continuous_Auth_Prototype_Presentation.pdf) |
+| **Final Project Report** | Complete capstone engineering report & final viva deck covering Web SOC + Desktop App | [Final Report PDF](project-report-final/Adaptive_Continuous_Auth_Final_Report.pdf) • [LaTeX](project-report-final/Adaptive_Continuous_Auth_Final_Report.tex) • [Presentation PDF](project-report-final/Adaptive_Continuous_Auth_Final_Presentation.pdf) |
+| **Data Flow Diagrams (0, 1, 2)** | Balanced Context (Level 0), System Decomposition (Level 1) & Process 5.0 (Level 2) | [View DFD PDF](docs/Diagrams/DataFlowDiagram_ACA/DataFlowDiagram_ACA.pdf) |
+| **UML Behavioral Diagrams** | Use Case (`«include»`/`«extend»`), Sequence, Collaboration & 4-Lane Swimlane Activity | [Use Case](docs/Diagrams/UseCaseDiagram_ACA/UseCaseDiagram_ACA.pdf) • [Sequence](docs/Diagrams/SequenceDiagram_ACA/SequenceDiagram_ACA.pdf) • [Collaboration](docs/Diagrams/CollaborationDiagram_ACA/CollaborationDiagram_ACA.pdf) • [Swimlane](docs/Diagrams/ACA_Swimlane/ACA_Swimlane.pdf) |
+| **UML Structural & Chen ER** | Class Diagram, Physical Deployment Topology & Chen Entity-Relationship Schema | [Class](docs/Diagrams/Class_Diagram_ACA/Class_Diagram_ACA.pdf) • [Deployment](docs/Diagrams/DeploymentDiagram_ACA/DeploymentDiagram_ACA.pdf) • [ER Schema](docs/Diagrams/ACA_ER_Diagram/ACA_ER_Diagram.pdf) |
+| **Master Gantt Schedule** | 16-week (`Aug 03 – Nov 20, 2026`), 5-phase, 25-task balanced team schedule | [View Gantt PDF](docs/ACA_Gantt_Chart.pdf) |
+| **Formal V&V Test Suite** | 15 verified test cases spanning Collector, Extractor, ML, Flask CSRF & Desktop Monitor | [View Test Cases PDF](docs/ACA_Test_Cases.pdf) |
 
 ---
 
@@ -221,9 +223,18 @@ adaptive-continuous-auth/
 
 ---
 
-### 3. Running the Continuous Authentication Dashboard
+### 3. Running the Continuous Authentication Applications
 
-Start the local Flask application:
+#### Option A: Native Windows Desktop Background App (Recommended)
+Double-click **`run_local_monitor.bat`** or launch from terminal:
+```cmd
+venv\Scripts\pythonw.exe code\desktop_app.py
+```
+1. Choose **Train My Typing Profile** to work naturally across any Windows application while capturing your personal baseline, or choose **Start Verifying** to monitor immediately using the saved model.
+2. When typing deviates (`VERIFY` or `REJECT`), native Windows Toast notifications and topmost mismatch popups alert automatically.
+
+#### Option B: Flask Web SOC Dashboard
+Start the local Flask server:
 ```bash
 python code/main.py
 ```
@@ -270,9 +281,8 @@ To preview the academic documentation site with TIET branding and interactive na
 # 1. Activate your virtual environment
 .\venv\Scripts\Activate.ps1
 
-# 2. Run the local docs server (either command works)
+# 2. Run the local docs server
 mkdocs serve
-# or: .\make.bat docs
 ```
 
 **Linux / macOS:**
@@ -292,9 +302,9 @@ This project is developed as part of **UCS503P: Software Engineering Project** a
 
 | Name | Roll Number | Email | Role & Contribution |
 | :--- | :--- | :--- | :--- |
-| **Yatharth Kansal** | `1024030456` | [`ykansal_be24@thapar.edu`](mailto:ykansal_be24@thapar.edu) | ML Pipeline, Anomaly Detection & Trust Scoring Engine |
-| **Anjali Kumari** | `1024030457` | [`akumari_be24@thapar.edu`](mailto:akumari_be24@thapar.edu) | Frontend Dashboard, Flask API & Full-Stack Integration |
-| **Ridhi Batra** | `1024030464` | [`rbatra_be24@thapar.edu`](mailto:rbatra_be24@thapar.edu) | Test Automation, Quality Assurance & Formal Documentation |
+| **Yatharth Kansal** | `1024030456` | [`ykansal_be24@thapar.edu`](mailto:ykansal_be24@thapar.edu) | **Project Lead** — ML Pipeline, Desktop Monitor GUI, Trust Scoring & Design Models |
+| **Anjali Kumari** | `1024030457` | [`akumari_be24@thapar.edu`](mailto:akumari_be24@thapar.edu) | Frontend SOC Dashboard, Flask CSRF API, Profile Retraining UX & GitHub Pages |
+| **Ridhi Batra** | `1024030464` | [`rbatra_be24@thapar.edu`](mailto:rbatra_be24@thapar.edu) | Test Automation, UML/DFD Modeling, Master Gantt & V&V Documentation |
 
 ---
 
