@@ -1,125 +1,167 @@
-\documentclass[11pt,a4paper]{article}
-\usepackage[margin=0.8in]{geometry}
-\usepackage{xcolor}
-\usepackage{array}
-\usepackage{booktabs}
-\usepackage{amsmath}
-\usepackage{hyperref}
-
-\definecolor{navy}{HTML}{0F2942}
-\definecolor{teal}{HTML}{0D9488}
-\definecolor{pale}{HTML}{F0FDFA}
-
-\hypersetup{colorlinks=true,linkcolor=navy,urlcolor=navy}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{5pt}
+\documentclass[11pt,a4paper]{report}
+\usepackage[margin=23mm,top=22mm,bottom=23mm]{geometry}
+\usepackage{amsmath,array,booktabs,tabularx,xcolor,tikz,fancyhdr,titlesec,hyperref}
+\usetikzlibrary{positioning,arrows.meta}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black}
+\setlength{\parskip}{3pt}
 \setlength{\emergencystretch}{3em}
-
+\titleformat{\chapter}[display]{\normalfont\LARGE\bfseries}{\chaptername\ \thechapter}{5pt}{\LARGE}
+\titlespacing*{\chapter}{0pt}{0pt}{12pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small UCS503 -- Software Engineering Project}\fancyhead[R]{\small Final Report}\fancyfoot[C]{\thepage}\setlength{\headheight}{15pt}
+\tikzset{block/.style={draw=blue!60!black,fill=blue!5,rounded corners=3pt,align=center,minimum height=9mm,text width=58mm,font=\small},arrow/.style={-{Stealth[length=2mm]},thick,black!75}}
 \begin{document}
-
-% Cover / Title Header
-{\small\sffamily\bfseries\color{teal} UCS503P: SOFTWARE ENGINEERING PROJECT \quad / \quad FINAL CAPSTONE REPORT}\par
-\vspace{4pt}
-{\LARGE\bfseries\color{navy} Adaptive Continuous Authentication \& Account-Takeover Detection Using Keystroke Behavioral Intelligence}\par
-\vspace{6pt}
-\textbf{Project Team:}\\
-Yatharth Kansal (Project Lead \textemdash\ 1024030456) \quad \texttt{ykansal\_be24@thapar.edu}\\
-Anjali Kumari (1024030457) \quad \texttt{akumari\_be24@thapar.edu}\\
-Ridhi Batra (1024030464) \quad \texttt{rbatra\_be24@thapar.edu}\par
-\vspace{4pt}
-{\small Department of Computer Science and Engineering (CSED), Thapar Institute of Engineering and Technology (TIET), Patiala\\
-\textbf{Faculty Supervisor:} Prof. Asif (Dr. Jeelani Asif) \quad \textbullet \quad \textbf{Completion Date:} November 20, 2026}\par
-{\color{teal}\rule{\linewidth}{1.0pt}}
-
-\begin{abstract}
-Traditional authentication verifies user identity only at initial sign-in. Once authenticated, active sessions remain trusted until manual sign-out or timeout, exposing workstations to walk-away physical takeovers and stolen session tokens. Adaptive Continuous Authentication (ACA) establishes a Zero-Trust post-login verification layer powered by passive keystroke dynamics. Deployed across both a Flask Security Operations Center (SOC) web portal and a standalone Windows desktop background application, ACA hashes key codes irreversibly via HMAC-SHA256, extracts five temporal features across sliding 10-second windows, evaluates behavioral normality via an unsupervised Isolation Forest pipeline in under 1\,ms, and enforces a graduated three-tier policy (\texttt{ALLOW}, \texttt{PROMPT\_REAUTH}, \texttt{LOCK\_SESSION}). Verification across 16 unit/integration tests and 15 formal test scenarios achieved a 100\% pass rate.
-\end{abstract}
-
-\section{Introduction and Problem Statement}
-Point-in-time login gates (passwords, one-time codes, hardware tokens) confirm identity strictly at session initiation. Three core post-authentication vulnerabilities persist:
+\begin{titlepage}\centering
+\vspace*{8mm}
+{\Large\bfseries UCS503 -- Software Engineering Project\par}
+\vspace{2mm}{\large Academic Year 2026--2027\par}
+\vspace{13mm}
+{\huge\bfseries Adaptive Continuous Authentication\par \& Account-Takeover Detection\par}
+\vspace{4mm}{\large\itshape Behavioural Verification Using Keystroke Dynamics\par}
+\vspace{20mm}
+{\large\bfseries Submitted by:\par}\vspace{3mm}
+\begin{tabular}{ll}\textbf{1024030456}&Yatharth Kansal\\\textbf{1024030457}&Anjali Kumari\\\textbf{1024030464}&Ridhi Batra\end{tabular}
+\vspace{5mm}\par B.E. Third Year, Computer Science \& Engineering\par
+\vspace{17mm}{\large\bfseries Submitted to:\par}\vspace{2mm}{\large\bfseries Dr. Jeelani Asif\par}Department of Computer Science and Engineering\par
+\vfill
+{\bfseries Final Project Evaluation Report\par}\vspace{2mm}20 November 2026\par
+\textbf{Computer Science and Engineering Department}\par
+Thapar Institute of Engineering and Technology, Patiala
+\end{titlepage}
+\pagenumbering{roman}{\hypersetup{linkcolor=black}\tableofcontents}\clearpage\pagenumbering{arabic}
+\chapter{Introduction}
+\section{Background and Context}
+A password or other login credential verifies a user at the beginning of a session. Once a workstation is unlocked, another person may be able to use it without repeating the login process. Keystroke dynamics provide an additional behavioural signal through the rhythm and timing of typing, rather than the content of the text.
+\subsection{Problem Statement}
+Repeated password prompts interrupt legitimate work, while one-time authentication cannot observe changes in keyboard behaviour during a session. Our project investigates whether a lightweight anomaly detection model can identify unusual typing patterns and provide a useful security recommendation. The scope is activity on a monitored workstation, not all forms of remote session hijacking.
+\section{Project Objectives}
 \begin{enumerate}
-    \item \textbf{Unattended Workstation Takeover:} Any physically adjacent actor can operate an unlocked authenticated terminal without triggering re-verification.
-    \item \textbf{Session Hijacking:} Exfiltrated cookies or bearer tokens allow adversaries to impersonate legitimate users seamlessly.
-    \item \textbf{Binary Trust Blindness:} Standard sessions lack fine-grained behavioral risk telemetry to downgrade permissions dynamically upon anomalous rhythm shifts.
+\item Collect timing information from keyboard activity without retaining plaintext typed content in the feature data.
+\item Extract behavioural measurements over ten-second evaluation windows.
+\item Use an Isolation Forest model to identify deviations from a typing baseline and display a trust score.
+\item Provide understandable security recommendations and evaluate the implemented software through repeatable tests.
 \end{enumerate}
+\section{Development Since Prototype Stage}
+The mid-semester submission demonstrated the core idea in a browser using a pretrained anomaly detection model. The final stage focused on making that idea usable beyond the browser and improving the surrounding software.
+\begin{center}
+\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{}p{0.22\linewidth}XX@{}}
+\toprule
+\textbf{Component}&\textbf{Prototype stage}&\textbf{Final stage}\\\midrule
+Monitoring & Browser typing area & Browser and Windows background monitoring\\
+User profile & Pretrained model & Personal enrollment and model retraining\\
+Response & Dashboard recommendations & Dashboard decisions and desktop alerts\\
+Validation & 11 automated tests reported passing & 16 automated tests and 15 formal scenarios reported passing\\
+Security & Coded key identifiers & HMAC-based identifiers, session and input controls\\\bottomrule
+\end{tabularx}
+\end{center}
+\chapter{Methodology and Design}
+\section{System Architecture}
+\subsection{High-Level Design}
+The final implementation extends browser monitoring with a native Windows application. Both interfaces use common feature extraction, model inference and decision logic.
+\begin{figure}[!ht]\centering\begin{tikzpicture}[node distance=7mm]
+\node[block,text width=49mm] (a) {Browser dashboard\\Live capture and replay};
+\node[block,text width=49mm,right=12mm of a] (b) {Windows monitor\\Training and verification};
+\node[block,below=12mm of a,xshift=30.5mm] (c) {Timing features\\Fixed ten-second windows};
+\node[block,below=of c] (d) {Isolation Forest\\Saved or personal profile};
+\node[block,below=of d] (e) {Trust score and policy recommendation};
+\node[block,below=of e] (f) {Dashboard feedback / desktop alerts};
+\draw[arrow](a.south)--(c.north);\draw[arrow](b.south)--(c.north);\draw[arrow](c)--(d);\draw[arrow](d)--(e);\draw[arrow](e)--(f);
+\end{tikzpicture}\caption{Final system architecture and shared evaluation pipeline.}\end{figure}
+\subsection{Technical Stack}
+Python, Flask, JavaScript, scikit-learn, pynput and Tkinter support the web and desktop implementations. The browser uses Web Crypto for coded key identifiers; the desktop application uses local keyboard timing events.
+\clearpage
+\section{Implementation Details}
+The architecture separates collection, feature extraction, model inference and presentation. This lets the web dashboard and desktop application use the same behavioural evaluation logic.
 
-ACA addresses these gaps non-intrusively by continuously analyzing keyboard dwell and flight timings without requiring external hardware or disrupting legitimate user focus.
+\textbf{Collection and privacy.} The native collector uses \texttt{pynput} and monotonic timing. The browser collector uses key press and release events and the Web Crypto API. Key identifiers are transformed using HMAC-SHA256 so the feature pipeline does not need to retain plaintext key content. The browser also includes recording ownership and visibility controls. Hashed identifiers and behavioural data should still be treated as sensitive; hashing is not a complete privacy guarantee.
 
-\section{Privacy-Preserving Biometric Collection}
-To eliminate keylogger liability, alphanumeric characters are never logged, persisted, or transmitted:
-\begin{itemize}
-    \item \textbf{Native Collector (\texttt{collectors/keyboard\_logger.py}):} Uses \texttt{pynput} with sub-millisecond monotonic timing (\texttt{time.perf\_counter()}) and transforms every key identifier using an ephemeral local 32-byte key (\texttt{key\_hash\_secret.bin}) via $\text{HMAC-SHA256}(K_{\text{secret}}, \text{KeyCode})$.
-    \item \textbf{Browser Collector (\texttt{static/dashboard.js}):} Captures DOM \texttt{keydown}/\texttt{keyup} events with \texttt{performance.now()} and hashes key codes client-side via W3C Web Crypto API (\texttt{crypto.subtle}) in 0.08\,ms per keystroke.
-    \item \textbf{Multi-Tab Ownership:} Enforces single-tab recording ownership via \texttt{navigator.locks} and suspends capture cleanly on tab visibility transitions.
-\end{itemize}
+\textbf{Web application.} The Flask application provides live monitoring in a designated typing area, a trust-score display, recent decision history and recorded-session replay. Session controls include CSRF validation and cookie settings. The replay feature allows the scoring workflow to be demonstrated using existing samples.
 
-\section{Feature Engineering and Machine Learning Architecture}
-\subsection{Temporal Sliding Windows and Feature Schema}
-Captured press/release streams are partitioned into non-overlapping 10-second windows ($10{,}000$\,ms) inside \texttt{src/features/keystroke\_features.py}:
+\textbf{Desktop application.} The Windows application provides a training mode and a verification mode. Training collects typing windows during ordinary use and builds a personal baseline. Verification evaluates new windows and presents notifications or warning dialogs when behaviour deviates. Alert cooldowns reduce repeated interruptions. The desktop launcher is \texttt{run\_local\_monitor.bat}.
+\subsection{Personal Profile Training and Verification}
+\begin{figure}[!ht]\centering
+\begin{tikzpicture}[node distance=7mm]
+\node[block] (a) {Collect typing windows during normal use};
+\node[block,below=of a] (b) {Train and save personal profile};
+\node[block,below=of b] (c) {Evaluate subsequent active windows};
+\node[block,below=of c] (d) {Display decision or desktop warning};
+\draw[arrow](a)--(b);\draw[arrow](b)--(c);\draw[arrow](c)--(d);
+\end{tikzpicture}\caption{Personal enrollment and live verification workflow.}\end{figure}
+\clearpage
+\section{Feature Engineering and Model}
+Keyboard events are grouped into fixed, non-overlapping 10-second windows. Hold time is the interval from pressing to releasing a key; flight time is the interval from releasing one key to pressing the next.
 \begin{align*}
-T_{\text{hold}} &= t_{\text{release}} - t_{\text{press}}, \\
-T_{\text{flight}} &= t_{\text{press}}(k_{n+1}) - t_{\text{release}}(k_n)
+T_{\mathrm{hold}} &= t_{\mathrm{release}}-t_{\mathrm{press}},\\
+T_{\mathrm{flight}} &= t_{\mathrm{press}}(k_{n+1})-t_{\mathrm{release}}(k_n).
 \end{align*}
-From paired timings with n-key rollover tolerance, five features form \texttt{ML\_FEATURES}:
 \begin{center}
-\renewcommand{\arraystretch}{1.18}
-\begin{tabular}{@{}ll@{}}
-\toprule
-\textbf{Feature Identifier} & \textbf{Description} \\
-\midrule
-\texttt{characters\_per\_second} & Character press throughput across 10s window \\
-\texttt{mean\_hold\_ms} & Mean physical key dwell duration (ms) \\
-\texttt{std\_hold\_ms} & Standard deviation of key dwell duration (ms) \\
-\texttt{mean\_flight\_ms} & Mean transition latency between consecutive keys (ms) \\
-\texttt{pause\_count} & Count of inter-key pauses exceeding 500\,ms \\
-\bottomrule
-\end{tabular}
+\small\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule\textbf{Feature}&\textbf{Meaning}\\\midrule
+\texttt{characters\_per\_second}&Typing speed over the window\\
+\texttt{mean\_hold\_ms}&Average key hold duration\\
+\texttt{std\_hold\_ms}&Variation in key hold duration\\
+\texttt{mean\_flight\_ms}&Average interval between successive keys\\
+\texttt{pause\_count}&Number of inter-key pauses exceeding 500 ms\\\bottomrule
+\end{tabularx}
 \end{center}
-Windows with fewer than 5 character presses mark \texttt{is\_active = False}, prompting an immediate \texttt{HOLD} decision that preserves the user's existing trust score during reading breaks.
+Windows containing fewer than five character presses are treated as inactive; the previous score is retained instead of interpreting inactivity as an anomaly.
 
-\subsection{Unsupervised Anomaly Detection and Trust Calibration}
-Because unauthorized attacker typing datasets are unavailable during user onboarding (the open-world anomaly problem), ACA trains a Scikit-Learn \texttt{Pipeline} (\texttt{src/models/train\_model.py}):
+We selected Isolation Forest because enrollment primarily supplies examples of the legitimate user's behaviour. The scikit-learn pipeline applies median imputation, standard scaling and an Isolation Forest with 100 trees. The model identifies statistical deviations rather than directly classifying a person's identity.
+
+For model decision score $s$, the displayed trust score is calculated as
 \[
-\texttt{SimpleImputer(strategy='median')} \longrightarrow \texttt{StandardScaler()} \longrightarrow \texttt{IsolationForest}(n_{\text{estimators}}=100)
+S=\operatorname{clip}\left(100\frac{s+0.10}{0.20},0,100\right).
 \]
-Raw \texttt{decision\_function} scores $s \in [-0.10, +0.10]$ are linearly calibrated to a bounded continuous trust percentage $S_{\text{trust}} \in [0, 100]$:
-\[
-S_{\text{trust}} = \operatorname{clip}\left(\frac{s - (-0.10)}{0.10 - (-0.10)} \times 100.0,\; 0.0,\; 100.0\right)
-\]
-Policy enforcement (\texttt{src/authentication/decision.py}) partitions risk into three actionable tiers:
-\begin{itemize}
-    \item \textbf{TRUSTED ($S_{\text{trust}} \ge 70\%$):} Decision \texttt{ALLOW} \textemdash\ transparent uninterrupted work.
-    \item \textbf{VERIFY ($40\% \le S_{\text{trust}} < 70\%$):} Decision \texttt{PROMPT\_REAUTH} \textemdash\ issues step-up verification notice / toast alert.
-    \item \textbf{REJECT ($S_{\text{trust}} < 40\%$):} Decision \texttt{LOCK\_SESSION} \textemdash\ immediate dashboard lockout / critical desktop alert with topmost dialog.
-\end{itemize}
-
-\section{Dual Execution Platforms}
-\begin{enumerate}
-    \item \textbf{Flask Web SOC Portal (\texttt{main.py}, \texttt{auth.py}, \texttt{engine\_adapter.py}):} Thread-safe session registry protected by \texttt{threading.RLock()}, \texttt{HttpOnly}/\texttt{SameSite=Strict} cookies, constant-time \texttt{X-CSRF-Token} verification, dependency-free SVG gauges, and benchmark Replay Mode.
-    \item \textbf{Local Windows Desktop App (\texttt{desktop\_app.py}, \texttt{desktop\_monitor.py}, \texttt{run\_local\_monitor.bat}):} Uses lazy ML preloading (0.245\,s UI launch), offers a startup choice between \emph{Train My Typing Profile} (background keystroke enrollment across any Windows app saved to \texttt{desktop\_profile\_windows.csv}) and \emph{Start Verifying}, and fires native PowerShell/WinRT Toast notifications plus topmost Tkinter alerts respecting a 15-second cooldown.
-\end{enumerate}
-
-\section{Verification, Benchmarks and Schedule Delivery}
-All 25 project tasks across 5 phases (16 weeks: Aug 03 \textendash\ Nov 20, 2026) reached 100\% completion (\texttt{docs/ACA\_Gantt\_Chart.pdf}), accompanied by 10 verified UML, Chen ER, and DFD Level 0\textendash 2 models (\texttt{docs/Diagrams/}).
-
+The two constants define the display mapping, not guaranteed limits of the raw model output. The resulting score is a heuristic indicator, not a calibrated probability of identity.
 \begin{center}
-\renewcommand{\arraystretch}{1.18}
-\begin{tabular}{@{}lll@{}}
-\toprule
-\textbf{Evaluation Metric} & \textbf{Target Specification} & \textbf{Measured Result} \\
-\midrule
-ML Pipeline Inference Latency & $\le 5.0$\,ms & 0.42\textendash 0.88\,ms per 10s window \\
-Flask API HTTP Roundtrip & $\le 50.0$\,ms & 12.3\textendash 24.1\,ms via \texttt{@lru\_cache} \\
-Client HMAC Hashing Overhead & $\le 1.0$\,ms & 0.08\,ms per keystroke \\
-Desktop GUI Startup Latency & $\le 1.0$\,s & 0.245\,s (lazy ML preload) \\
-Backend Process Footprint & $\le 150$\,MB & 38.4\,MB RSS \\
-Automated Test Suite & 100\% Pass & 16 / 16 unittest assertions (1.0\,s) \\
-Formal V\&V Test Matrix & 100\% Pass & 15 / 15 scenarios (\texttt{docs/ACA\_Test\_Cases.pdf}) \\
-\bottomrule
-\end{tabular}
+\small\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule\textbf{Score}&\textbf{Decision}&\textbf{Current behaviour}\\\midrule
+$S\geq70$ & \texttt{ALLOW} & Continue monitoring.\\
+$40\leq S<70$ & \texttt{PROMPT\_REAUTH} & Flag deviation; recommend verification.\\
+$S<40$ & \texttt{LOCK\_SESSION} & Display critical warning; recommend locking.\\\bottomrule
+\end{tabularx}
 \end{center}
+The decision labels express recommended policy actions. They do not establish that MFA or operating-system locking is enforced automatically.
+\chapter{Results and Evaluation}
+\section{Testing Methodology}
+Validation includes automated collector, web API and desktop monitor checks, together with the formal verification matrix. The objective is to establish expected software behaviour, including edge cases, rather than to claim biometric identification accuracy.
+\section{Performance Metrics}
+The final project documentation reports the following software checks and timing measurements (Table~\ref{tab:metrics}). The measurements are retained from the team's existing report; they have not been independently repeated for this revision.
+\begin{table}[!ht]\centering
+\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}Xll@{}}
+\toprule\textbf{Metric}&\textbf{Target}&\textbf{Reported result}\\\midrule
+Model inference per window & $\leq5$ ms & 0.42--0.88 ms\\
+Flask API roundtrip & $\leq50$ ms & 12.3--24.1 ms\\
+Client hashing per key & $\leq1$ ms & 0.08 ms\\
+Desktop GUI startup & $\leq1$ s & 0.245 s\\
+Backend memory (RSS) & $\leq150$ MB & 38.4 MB\\
+Automated software tests & All pass & 16/16\\
+Formal V\&V scenarios & All pass & 15/15\\\bottomrule
+\end{tabularx}
+\caption{Reported final-stage engineering benchmarks.}\label{tab:metrics}\end{table}
+The memory target above is from the final report; the README separately states 100 MB and should be made consistent. The timing results depend on the test machine and workload. Inference latency is not end-to-end detection latency: the system first needs a complete evaluation window.
 
-\section{Conclusion and Future Work}
-Adaptive Continuous Authentication demonstrates that non-intrusive Zero-Trust session verification can operate in sub-millisecond latency without sacrificing keystroke privacy. Future enhancements include multi-modal mouse dynamics fusion, privacy-preserving rolling baseline adaptation for long-term typing drift, and OS credential-provider lock integration.
+The formal test matrix covers collection, feature extraction, model integration, web controls and desktop monitoring. The project also includes design diagrams, individual journals and a 16-week schedule covering 25 planned tasks. See \texttt{docs/ACA\_Test\_Cases.pdf}, \texttt{docs/ACA\_Gantt\_Chart.pdf} and \texttt{docs/Diagrams/} for the supporting engineering documentation.
+\section{Analysis}
+The final implementation adds personal profile training and background monitoring, which are practical improvements over the browser-only milestone. Reported processing times suggest a lightweight pipeline, but the ten-second evaluation interval remains the main component of response time.
+\chapter{Conclusion}
+\section{Summary of Work}
+The final prototype extends the original browser demonstration into a system that supports personal enrollment, live Windows monitoring and behavioural alerts. It shows how keystroke timing can supplement one-time authentication. The next step is to establish how reliably this approach distinguishes legitimate behaviour from other users before treating it as an enforceable security control.
+\section{Key Findings}
+The final system provides two usable interfaces and a shared scoring engine. The reported test suite increased from 11 to 16 checks. Desktop notifications provide feedback outside the browser. These improvements do not yet establish reliable identity verification.
+\section{Future Work and Recommendations}
+The bundled feature dataset contains seven windows, six of which are active. This is sufficient for demonstrating the pipeline but too small for a dependable assessment of authentication performance. The reported software-test pass rate must not be interpreted as model accuracy. Changes in typing speed, fatigue, keyboard layout or task type can also lead to false alerts.
 
+A larger evaluation should use separate enrollment and test sessions, multiple consenting participants and measurements of false acceptance, false rejection and time to alert. Other improvements include handling long-term typing changes, combining mouse and keyboard behaviour, and integrating actual session-locking and step-up authentication mechanisms. Background capture should be consent-based with clear controls for stopping monitoring and deleting stored profiles.
+\section{Final Remarks}
+The project demonstrates an approach to supplementing login authentication with behavioural monitoring. It should be treated as an experimental security aid until independent user-level evaluation and response enforcement are completed.
+\begin{thebibliography}{9}
+\bibitem{aca} Y. Kansal, A. Kumari and R. Batra, Adaptive Continuous Authentication, project source and engineering documentation. \url{https://github.com/Anjalikumari990/ucs503_project}.
+\bibitem{if} F. T. Liu, K. M. Ting and Z.-H. Zhou, ``Isolation Forest,'' IEEE International Conference on Data Mining, 2008.
+\bibitem{sk} Scikit-learn, IsolationForest API documentation. \url{https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html}.
+\bibitem{flask} Pallets Projects, Flask documentation. \url{https://flask.palletsprojects.com/}.
+\end{thebibliography}
 \end{document}
