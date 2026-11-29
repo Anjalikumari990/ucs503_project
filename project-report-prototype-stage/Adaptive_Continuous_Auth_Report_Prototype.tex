@@ -1,112 +1,107 @@
-\documentclass[11pt,a4paper]{article}
-\usepackage[margin=0.8in]{geometry}
-\usepackage{xcolor}
-\usepackage{array}
-\usepackage{hyperref}
-\definecolor{navy}{HTML}{17324D}
-\definecolor{teal}{HTML}{158575}
-\definecolor{pale}{HTML}{EDF4F3}
-\hypersetup{colorlinks=true,linkcolor=navy,urlcolor=navy}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{5pt}
+\documentclass[11pt,a4paper]{report}
+\usepackage[margin=23mm,top=22mm,bottom=23mm]{geometry}
+\usepackage{amsmath,array,booktabs,tabularx,xcolor,tikz,fancyhdr,titlesec,hyperref}
+\usetikzlibrary{positioning,arrows.meta}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black}
+\setlength{\parskip}{3pt}
 \setlength{\emergencystretch}{3em}
-\newcommand{\modulebox}[3]{\raisebox{\depth}{\fcolorbox{teal}{pale}{\parbox[c][#2mm][c]{#1mm}{\centering\small #3}}}}
+\titleformat{\chapter}[display]{\normalfont\LARGE\bfseries}{\chaptername\ \thechapter}{5pt}{\LARGE}
+\titlespacing*{\chapter}{0pt}{0pt}{12pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small UCS503 -- Software Engineering Project}\fancyhead[R]{\small Prototype Report}\fancyfoot[C]{\thepage}\setlength{\headheight}{15pt}
+\tikzset{block/.style={draw=blue!60!black,fill=blue!5,rounded corners=3pt,align=center,minimum height=9mm,text width=58mm,font=\small},arrow/.style={-{Stealth[length=2mm]},thick,black!75}}
 \begin{document}
-{\small\sffamily\color{teal} UCS503P\quad /\quad MID-SEMESTER REVIEW}\par
-{\LARGE\bfseries\color{navy} Adaptive Continuous Authentication}\par
-{\Large\bfseries Prototype Stage Report}\par
-\vspace{2pt}
-Anjali Kumari (1024030457)\quad Yatharth Kansal (1024030456)\\
-Ridhi Batra (1024030464)\par
-{\small Thapar Institute of Engineering and Technology\\
-Submitted to: Prof. Asif\hspace{1em}13 September 2026}\par
-{\color{teal}\rule{\linewidth}{0.8pt}}
-
-\section{Introduction}
-The current prototype connects keyboard activity to a trust score on a web dashboard. This report records the modules completed, the checks performed and the work remaining at the prototype stage.
-
-\section{Methodology and Design}
-\subsection*{Implemented modules}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{12.6cm}@{}}
-\hline
-\textbf{Module} & \textbf{Current implementation}\\
-\hline
-Login and interface & Flask login page, typing area, trust graph and decision history.\\
-Typing measurements & Key timings, typing speed and pauses grouped into 10-second windows.\\
-Model and scoring & Saved Isolation Forest model connected to a 0--100 trust score and recommendation.\\
-Recorded replay & Stored feature windows can be played through the same scoring engine.\\
-\hline
-\end{tabular}
-
-\subsection*{Integration completed}
-Live typing and recorded replay provide two ways to demonstrate the prototype. Both reach the same scoring engine and display their results on the dashboard.
-
-\begin{figure}[h]
-\centering
-\setlength{\unitlength}{1mm}
-\begin{picture}(154,42)
-\put(0,28){\modulebox{42}{7}{Live timings}}%
-\put(0,5){\modulebox{42}{7}{Recorded windows}}%
-\put(45,33){\line(1,0){10}}%
-\put(45,10){\line(1,0){10}}%
-\put(55,10){\line(0,1){23}}%
-\put(55,21){\vector(1,0){9}}%
-\put(64,15){\modulebox{39}{10}{Scoring engine}}%
-\put(106,21){\vector(1,0){8}}%
-\put(114,15){\modulebox{36}{10}{Dashboard result}}%
-\end{picture}
-\caption{The two implemented input paths share one scoring engine.}
-\end{figure}
-Live capture is limited to the dashboard typing area. The browser sends timing information and coded key identifiers without sending the typed text.
-
-\newpage
-{\small\sffamily\color{teal} PROTOTYPE REVIEW\quad /\quad OBSERVATIONS AND STATUS}\par
-{\color{teal}\rule{\linewidth}{0.6pt}}
-\section{Results and Evaluation}
-The repository's automated checks cover login, typing measurements, replay, idle input and session handling. The previous local validation completed with all 11 tests passing.
-
-\begin{figure}[h]
-\centering
-\setlength{\unitlength}{1mm}
-\begin{picture}(154,49)
-\put(0,29){\modulebox{43}{12}{Login and\\session checks}}%
-\put(53,29){\modulebox{43}{12}{Typing and\\idle-input checks}}%
-\put(106,29){\modulebox{43}{12}{Recorded replay\\consistency checks}}%
-\put(23,29){\line(0,-1){8}}%
-\put(76,29){\line(0,-1){8}}%
-\put(129,29){\line(0,-1){8}}%
-\put(23,21){\line(1,0){106}}%
-\put(76,21){\vector(0,-1){8}}%
-\put(37,0){\modulebox{75}{10}{11 automated checks passed}}%
-\end{picture}
-\caption{Software checks used to review the prototype.}
-\end{figure}
-
-\subsection*{Observed outcomes}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{12.6cm}@{}}
-\hline
-\textbf{Check} & \textbf{Observation}\\
-\hline
-Recorded playback & All seven stored windows produced results consistent with the backend.\\
-Typing measurements & Controlled input produced the expected timing values.\\
-Inactive input & The previous trust score and recommendation were preserved.\\
-Session handling & Login, invalid inputs, separate sessions and logout were checked.\\
-\hline
-\end{tabular}
-
-\begin{figure}[h]
-\centering
-\setlength{\unitlength}{1mm}
-\begin{picture}(154,30)
-\put(4,5){\modulebox{58}{16}{Last active replay window\\Trust: 73.88}}%
-\put(66,14){\vector(1,0){20}}%
-\put(89,5){\modulebox{58}{16}{Next window: inactive\\Trust retained: 73.88}}%
-\end{picture}
-\caption{One observed replay result: inactivity keeps the previous score.}
-\end{figure}
-These checks establish the software's behavior. The model uses only six active training windows, so authentication accuracy has not been established. The displayed score is not a probability of user identity.
-
-\section{Conclusion and Pending Work}
-The completed result is a working demonstration of typing input, scoring and dashboard feedback. Re-authentication and locking are recommendations only. More recording sessions, evaluation on unseen sessions and actual response enforcement remain pending.
+\begin{titlepage}\centering
+\vspace*{8mm}
+{\Large\bfseries UCS503 -- Software Engineering Project\par}
+\vspace{2mm}{\large Academic Year 2026--2027\par}
+\vspace{13mm}
+{\huge\bfseries Adaptive Continuous Authentication\par \& Account-Takeover Detection\par}
+\vspace{4mm}{\large\itshape Behavioural Verification Using Keystroke Dynamics\par}
+\vspace{20mm}
+{\large\bfseries Submitted by:\par}\vspace{3mm}
+\begin{tabular}{ll}\textbf{1024030456}&Yatharth Kansal\\\textbf{1024030457}&Anjali Kumari\\\textbf{1024030464}&Ridhi Batra\end{tabular}
+\vspace{5mm}\par B.E. Third Year, Computer Science \& Engineering\par
+\vspace{17mm}{\large\bfseries Submitted to:\par}\vspace{2mm}{\large\bfseries Dr. Jeelani Asif\par}Department of Computer Science and Engineering\par
+\vfill
+{\bfseries Mid-Semester Evaluation Report\par}\vspace{2mm}13 September 2026\par
+\textbf{Computer Science and Engineering Department}\par
+Thapar Institute of Engineering and Technology, Patiala
+\end{titlepage}
+\pagenumbering{roman}{\hypersetup{linkcolor=black}\tableofcontents}\clearpage\pagenumbering{arabic}
+\chapter{Introduction}
+\section{Background and Context}
+A password or other login credential verifies a user at the beginning of a session. Once a workstation is unlocked, another person may be able to use it without repeating the login process. Keystroke dynamics provide an additional behavioural signal through the rhythm and timing of typing, rather than the content of the text.
+\subsection{Problem Statement}
+Repeated password prompts interrupt legitimate work, while one-time authentication cannot observe changes in keyboard behaviour during a session. Our project investigates whether a lightweight anomaly detection model can identify unusual typing patterns and provide a useful security recommendation. The scope is activity on a monitored workstation, not all forms of remote session hijacking.
+\section{Project Objectives}
+\begin{enumerate}
+\item Collect timing information from keyboard activity without retaining plaintext typed content in the feature data.
+\item Extract behavioural measurements over ten-second evaluation windows.
+\item Use an Isolation Forest model to identify deviations from a typing baseline and display a trust score.
+\item Provide understandable security recommendations and evaluate the implemented software through repeatable tests.
+\end{enumerate}
+\chapter{Methodology and Design}
+\section{System Architecture}
+\subsection{High-Level Design}
+At the mid-semester milestone, the implementation was centred on a Flask web interface. Live typing and previously recorded feature windows were connected to a common scoring engine. The dashboard displayed the current score and recent decisions.
+\begin{figure}[!ht]\centering
+\begin{tikzpicture}[node distance=9mm]
+\node[block,text width=48mm] (a) {Live typing\\Browser input area};
+\node[block,text width=48mm,right=12mm of a] (b) {Recorded feature windows\\Replay input};
+\node[block,below=12mm of a,xshift=30mm] (c) {Shared scoring engine\\Isolation Forest};
+\node[block,below=of c] (d) {Flask dashboard\\Trust score and recommendation};
+\draw[arrow] (a.south) -- (c.north);\draw[arrow] (b.south) -- (c.north);\draw[arrow] (c) -- (d);
+\end{tikzpicture}\caption{Prototype architecture: two input paths and a shared engine.}\end{figure}
+\subsection{Technical Stack}
+Python provides the feature and model logic; Flask serves the dashboard and handles sessions. The frontend uses HTML, CSS and JavaScript for the typing area and score visualisation. Scikit-learn provides the Isolation Forest anomaly detector \cite{if,sk}.
+\clearpage
+\section{Implementation Details}
+\subsection{Module 1: Keyboard Timing and Feature Extraction}
+Live monitoring is restricted to the designated dashboard input area. Timing events and coded key identifiers are sent to the backend rather than the text itself. Measurements include key hold duration, inter-key intervals, typing speed and pauses. Events are evaluated in ten-second batches.
+\[
+T_{hold}=t_{release}-t_{press}
+\]
+\subsection{Module 2: Behavioural Scoring and Replay}
+A saved Isolation Forest model evaluates active feature windows. Its output is mapped onto a 0--100 display scale and used to select a security recommendation. Inactivity retains the previous score. The score is not a probability of identity and the system does not enforce locking or re-authentication.
+\begin{figure}[!ht]\centering\begin{tikzpicture}[node distance=7mm]
+\node[block] (n0) {Timing events or recorded features};
+\node[block,below=of n0] (n1) {Ten-second feature window};
+\draw[arrow] (n0) -- (n1);
+\node[block,below=of n1] (n2) {Saved anomaly model};
+\draw[arrow] (n1) -- (n2);
+\node[block,below=of n2] (n3) {Trust score and dashboard history};
+\draw[arrow] (n2) -- (n3);
+\end{tikzpicture}\caption{Prototype evaluation workflow.}\end{figure}
+\chapter{Results and Evaluation}
+\section{Testing Methodology}
+The mid-semester validation checked the integration of the dashboard, feature processing and model output. Automated checks covered session handling, replay, idle input and controlled typing measurements. The original report records 11 successful automated checks \cite{aca}.
+\section{Performance Metrics}
+\begin{table}[!ht]\centering\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule Check & Reported observation\\\midrule Automated tests & 11 of 11 passed\\Replay & Seven stored windows agreed with backend output\\Controlled typing & Expected timing values obtained\\Inactive input & Score and recommendation retained\\Session handling & Login, invalid input, separate sessions and logout checked\\\bottomrule\end{tabularx}\caption{Reported mid-semester software validation.}\end{table}
+\begin{figure}[!ht]\centering\begin{tikzpicture}
+\node[block,text width=51mm] (a) {Last active window\\Trust score: 73.88};
+\node[block,text width=51mm,right=15mm of a] (b) {Inactive window\\Trust score: 73.88};\draw[arrow] (a)--(b);
+\end{tikzpicture}\caption{Recorded replay observation: inactivity preserves the score.}\end{figure}
+\section{Analysis}
+The checks establish that the initial software pipeline behaves as expected for the tested inputs. The training data comprises only six active windows, which is insufficient for estimating authentication accuracy. No reliable false acceptance or false rejection rate has been established. The prototype demonstrates the concept rather than an operational authentication control.
+\chapter{Conclusion}
+\section{Summary of Work}
+The mid-semester milestone delivered a browser-based demonstration connecting typing measurements, a saved model and dashboard feedback. Recorded replay provides a repeatable way to demonstrate the same scoring path without relying entirely on live input.
+\section{Key Findings}
+The initial tests indicate that both input modes can use the same scoring logic. The inactive-window rule prevents an idle interval from automatically reducing the score. The limited dataset remains the principal obstacle to evaluating whether anomalies correspond to another person.
+\section{Future Work and Recommendations}
+\begin{enumerate}
+\item Collect longer typing sessions and evaluate against independent recordings.
+\item Add personal profile enrollment and retraining.
+\item Explore monitoring outside the browser and desktop notifications.
+\item Extend automated validation and investigate actual session response enforcement.
+\end{enumerate}
+\section{Final Remarks}
+The prototype is a useful proof of concept. Further engineering and more representative data are needed before using the score to control access.
+\begin{thebibliography}{9}
+\bibitem{aca} Y. Kansal, A. Kumari and R. Batra, Adaptive Continuous Authentication, project source and engineering documentation. \url{https://github.com/Anjalikumari990/ucs503_project}.
+\bibitem{if} F. T. Liu, K. M. Ting and Z.-H. Zhou, ``Isolation Forest,'' IEEE International Conference on Data Mining, 2008.
+\bibitem{sk} Scikit-learn, IsolationForest API documentation. \url{https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html}.
+\bibitem{flask} Pallets Projects, Flask documentation. \url{https://flask.palletsprojects.com/}.
+\end{thebibliography}
 \end{document}
