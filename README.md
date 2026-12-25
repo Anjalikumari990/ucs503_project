@@ -181,7 +181,7 @@ For a quick technical review, start with the following implementation areas. Thi
 | API, browser telemetry and dashboard | [Flask gateway](code/main.py) · [Session authentication](code/auth.py) · [Browser dashboard](code/static/dashboard.js) · [API tests](code/tests/test_dashboard.py) | [Anjali Kumari](journals/1024030457-anjali/journal.md) |
 | Verification and engineering documentation | [Test suite](code/tests/) · [Diagrams](docs/Diagrams/) · [V&V test cases](docs/ACA_Test_Cases.pdf) | [Ridhi Batra](journals/1024030464-ridhi/journal.md) |
 
-The benchmarks below are prototype measurements and should not be interpreted as independent production security certification.
+The benchmarks in this README are prototype measurements and should not be interpreted as independent production security certification.
 
 ---
 
