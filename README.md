@@ -171,6 +171,20 @@ ucs503_project/
 
 ---
 
+## Contributor and code review guide
+
+For a quick technical review, start with the following implementation areas. This is a team project; the individual engineering journals distinguish ownership from shared work.
+
+| Area | Source | Contributor journal |
+| :--- | :--- | :--- |
+| ML pipeline and trust scoring | [Feature extraction](code/src/features/keystroke_features.py) · [Inference](code/src/models/predict.py) · [Trust score](code/src/scoring/trust_score.py) | [Yatharth Kansal](journals/1024030456-yatharth/journal.md) |
+| API, browser telemetry and dashboard | [Flask gateway](code/main.py) · [Session authentication](code/auth.py) · [Browser dashboard](code/static/dashboard.js) · [API tests](code/tests/test_dashboard.py) | [Anjali Kumari](journals/1024030457-anjali/journal.md) |
+| Verification and engineering documentation | [Test suite](code/tests/) · [Diagrams](docs/Diagrams/) · [V&V test cases](docs/ACA_Test_Cases.pdf) | [Ridhi Batra](journals/1024030464-ridhi/journal.md) |
+
+The benchmarks below are prototype measurements and should not be interpreted as independent production security certification.
+
+---
+
 ## 📐 Formal Software Engineering Deliverables
 
 * 🌐 **Live Project Documentation Site (GitHub Pages):** **[https://anjalikumari990.github.io/ucs503_project/](https://anjalikumari990.github.io/ucs503_project/)**
